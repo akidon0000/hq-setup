@@ -16,6 +16,7 @@
 3. 画面の案内に従って、次の操作をする。
    - Mac のパスワードを入れる
    - ブラウザで GitHub にログインし、表示されたコードを入れる
+   - ブラウザで Claude にログインする
    - この Mac がどれかを番号で選ぶ
    - App Store などにサインインする
 
@@ -23,9 +24,32 @@
 
 ## やること
 
-1. Homebrew、GitHub CLI、Claude Code を入れる
-2. GitHub にログインし、hq を clone する
-3. hq のスクリプトで、アプリ、SSH 鍵、git、シェル、エディタを設定する
+1. Homebrew と GitHub CLI を入れ、GitHub にログインする
+2. Claude Code を入れ、ログインする
+3. hq を clone する
+4. hq のスクリプトで、アプリ、SSH 鍵、git、シェル、エディタ、Claude Code の設定（指示、スキル、フック、MCP）を入れる
+
+## Claude Code
+
+上の 1 行に、インストールとログインが入っている。終わったら新しいターミナルを開き、残りの作業を Claude に任せる。
+
+```bash
+cd ~/ghq/github.com/akidon0000/hq
+claude
+```
+
+```text
+Docs/handbook/setup.md の残りを進めて
+```
+
+Claude Code だけを手で入れるときは、次を実行する。
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+~/.local/bin/claude auth login
+```
+
+MCP サーバーの認証は、Claude Code の中で `/mcp` を開いて行う。
 
 2 回目からは hq を直接使う。このリポジトリは使わない。
 

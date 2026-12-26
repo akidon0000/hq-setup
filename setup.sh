@@ -26,6 +26,10 @@ main() {
 
   echo "== Claude Code"
   [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
+  # hq の MCP の同期が ~/.claude.json を使うので、hq より先にログインしておく
+  "$HOME/.local/bin/claude" auth status >/dev/null 2>&1 ||
+    "$HOME/.local/bin/claude" auth login ||
+    echo "Claude にログインできなかった。あとで claude auth login を実行する" >&2
 
   echo "== hq"
   if [ -d "$hq/.git" ]; then
