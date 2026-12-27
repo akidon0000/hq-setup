@@ -4,6 +4,40 @@
 # このリポジトリは公開なので、秘密の値や会社の情報を書かない。
 set -euo pipefail
 
+# Mac のパスワードを最初に 1 回だけ聞き、終わるまでログインキーチェーンに置く。hq の scripts/sudo_askpass.sh も同じ項目を読む
+SUDO_ITEM=(-a hq-setup -s hq-setup-sudo)
+
+save_sudo_password() {
+  local password="" tries=0
+  while :; do
+    IFS= read -rsp "Mac のパスワード（終わるまでキーチェーンに置き、終わったら消す）: " password
+    echo
+    # -k を付け、前の認証が残っていても必ず確かめる
+    if printf '%s\n' "$password" | sudo -S -k -p '' true 2>/dev/null; then break; fi
+    tries=$((tries + 1))
+    if [ "$tries" -ge 3 ]; then echo "パスワードを確かめられなかった" >&2; exit 1; fi
+    echo "違うので、もう一度" >&2
+  done
+  trap forget_sudo_password EXIT
+  trap 'exit 1' HUP INT TERM
+  # 引数に書くと ps で見えるので、標準入力から渡す
+  printf 'add-generic-password -U %s -w %s\n' "${SUDO_ITEM[*]}" "$(printf '%s' "$password" | base64)" | security -i >/dev/null
+  # hq を clone するまでの間に使う。中にパスワードは書かない
+  SUDO_ASKPASS="$(mktemp)"
+  export SUDO_ASKPASS
+  cat > "$SUDO_ASKPASS" <<'ASKPASS'
+#!/bin/bash
+security find-generic-password -a hq-setup -s hq-setup-sudo -w | base64 -d
+echo
+ASKPASS
+  chmod 700 "$SUDO_ASKPASS"
+}
+
+forget_sudo_password() {
+  security delete-generic-password "${SUDO_ITEM[@]}" >/dev/null 2>&1 || true
+  rm -f "$SUDO_ASKPASS"
+}
+
 account_name() {
   # akidon-<機種>-<チップ>-<メモリ>-<ストレージ>。例: akidon-macmini-m4-32gb-1tb
   local model chip memory storage
@@ -28,7 +62,7 @@ rename_account() {
     return
   fi
   echo "== アカウント名を $old から $new に変える"
-  sudo bash -s "$old" "$new" <<'ROOT' || echo "変えきれなかった。今の名前（$(id -un)）のまま進める" >&2
+  sudo -A bash -s "$old" "$new" <<'ROOT' || echo "変えきれなかった。今の名前（$(id -un)）のまま進める" >&2
 set -euo pipefail
 old="$1" new="$2"
 [[ "$new" =~ ^[a-z][a-z0-9-]+$ ]] || { echo "使えない名前: $new" >&2; exit 1; }
@@ -62,11 +96,11 @@ main() {
     exit 1
   fi
 
+  save_sudo_password
   rename_account "$hq"
 
   echo "== Homebrew"
   if [ ! -x /opt/homebrew/bin/brew ]; then
-    sudo -v
     NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
   eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -92,9 +126,10 @@ main() {
 
   echo "== ここからは Claude が進める"
   cd "$hq"
-  # 長くかかるので、終わるまで眠らせない
-  exec caffeinate -is "$claude" --permission-mode auto \
-    "この Mac の初回セットアップをして。Docs/handbook/setup.md の「Claude がやること」を最後まで進めて。途中で確認は要らない。人の操作が要る所だけ頼んで。手順に間違いや実際と違う所を見つけたら、その場で hq の手順書やスクリプトも直し、commit して push して。最後に、直した所を報告して。"
+  # 長くかかるので、終わるまで眠らせない。終わったらパスワードを消すので、exec にしない
+  # ここからは hq の scripts/sudo_askpass.sh を使わせる
+  env -u SUDO_ASKPASS caffeinate -is "$claude" --permission-mode auto \
+    "この Mac の初回セットアップをして。Docs/handbook/setup.md の「Claude がやること」を最後まで進めて。途中で確認は要らない。人の操作が要る所だけ頼んで。手順に間違いや実際と違う所を見つけたら、その場で hq の手順書やスクリプトも直し、commit して push して。最後に、直した所を報告して。sudo のパスワードはキーチェーンに一時的に置いてあり、スクリプトが自動で使う。値を読み出したり表示したりしないで。"
 }
 
 main

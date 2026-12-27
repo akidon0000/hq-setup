@@ -18,12 +18,13 @@
 
    | 順 | 実施されること | 人の操作 |
    |---|---|---|
-   | 1 | アカウント名を `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に変更（ホームは `/Users/akidon` のまま） | Mac のパスワード |
-   | 2 | Homebrew と GitHub CLI のインストール | なし |
-   | 3 | GitHub にログイン | 表示されたコードをブラウザに入力 |
-   | 4 | Claude Code のインストールとログイン | ブラウザで承認 |
-   | 5 | 非公開リポジトリ hq の clone | なし |
-   | 6 | Claude が起動し、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
+   | 1 | Mac のパスワードを一時的にキーチェーンに保存（Claude を終了すると消える） | Mac のパスワード（1 回だけ） |
+   | 2 | アカウント名を `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に変更（ホームは `/Users/akidon` のまま） | なし |
+   | 3 | Homebrew と GitHub CLI のインストール | なし |
+   | 4 | GitHub にログイン | 表示されたコードをブラウザに入力 |
+   | 5 | Claude Code のインストールとログイン | ブラウザで承認 |
+   | 6 | 非公開リポジトリ hq の clone | なし |
+   | 7 | Claude が起動し、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
 
 止まったら、2 の 1 行をもう一度実行する。
 
