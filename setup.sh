@@ -94,7 +94,7 @@ main() {
   cd "$hq"
   # 長くかかるので、終わるまで眠らせない
   exec caffeinate -is "$claude" --permission-mode auto \
-    "この Mac の初回セットアップをして。Docs/handbook/setup.md の「Claude がやること」を最後まで進めて。途中で確認は要らない。人の操作が要る所だけ頼んで。"
+    "この Mac の初回セットアップをして。Docs/handbook/setup.md の「Claude がやること」を最後まで進めて。途中で確認は要らない。人の操作が要る所だけ頼んで。手順に間違いや実際と違う所を見つけたら、その場で hq の手順書やスクリプトも直し、commit して push して。最後に、直した所を報告して。"
 }
 
 main
