@@ -40,7 +40,10 @@ save_bitwarden_token() {
   # hq の scripts/setup_secrets.sh と同じ項目に置く。正しく読めるかは、そちらが bws を入れてから確かめる
   local item=(-a ai-reader -s bws-access-token) token=""
   if security find-generic-password "${item[@]}" >/dev/null 2>&1; then return; fi
-  echo "Bitwarden の ai-reader の「アクセストークン」タブで、この Mac 用に発行する: https://vault.bitwarden.com/#/sm"
+  # iCloud キーチェーンは、権限を付けて署名したアプリからしか読めない。同期済みのパスワードアプリからコピーしてもらう
+  echo "パスワードアプリの「Bitwarden ai-reader」のパスワードをコピーして貼る。"
+  echo "無ければ、Apple Account でサインインして同期を待つか、発行する: https://vault.bitwarden.com/#/sm"
+  open -a Passwords || true
   while :; do
     IFS= read -rsp "アクセストークン（キーチェーンに保存し、次からは聞かない。使わないなら空のまま Enter）: " token
     echo
