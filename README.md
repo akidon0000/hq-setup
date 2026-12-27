@@ -1,4 +1,4 @@
-# hq-public
+# hq-setup
 
 **初回セットアップのみに使用。** 初期化した Mac を akidon0000 の環境に整える入口。人がログインまで行い、残りは Claude が進める。
 
@@ -12,7 +12,7 @@
 2. **「ターミナル」で次の 1 行を実行する。**
 
    ```bash
-   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/akidon0000/hq-public/main/setup.sh)"
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/akidon0000/hq-setup/main/setup.sh)"
    ```
 
 3. **Mac のパスワードを入れる。** フルネームとアカウント名が `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に自動で変わる（例: `akidon-macmini-m4-32gb-1tb`）。パスワードはそのまま。
