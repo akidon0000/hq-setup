@@ -73,8 +73,11 @@ main() {
   command -v gh >/dev/null || brew install gh
 
   echo "== GitHub"
-  gh auth status --hostname github.com >/dev/null 2>&1 ||
+  if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+    # gh のトークンは期限付きで、git にも gh 経由で渡す必要がある。先に設定しておくと、ログイン中に質問されない
+    gh auth setup-git --hostname github.com --force
     gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key --scopes admin:public_key
+  fi
 
   echo "== Claude Code"
   [ -x "$claude" ] || curl -fsSL https://claude.ai/install.sh | bash
