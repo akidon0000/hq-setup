@@ -1,8 +1,57 @@
 #!/bin/bash
 # 初期化した Mac の初回セットアップの入口。使い方は README.md。
-# GitHub と Claude にログインし、非公開の hq を clone したら、続きを Claude に任せる。
+# アカウント名を機種に合わせ、GitHub と Claude にログインし、非公開の hq を clone したら、続きを Claude に任せる。
 # このリポジトリは公開なので、秘密の値や会社の情報を書かない。
 set -euo pipefail
+
+account_name() {
+  # akidon-<機種>-<チップ>-<メモリ>-<ストレージ>。例: akidon-macmini-m4-32gb-1tb
+  local model chip memory storage
+  model="$(system_profiler SPHardwareDataType | sed -n 's/^ *Model Name: //p')"
+  chip="$(sysctl -n machdep.cpu.brand_string)"
+  memory="$(($(sysctl -n hw.memsize) / 1024 / 1024 / 1024))gb"
+  storage="$(diskutil info -plist disk0 | plutil -extract TotalSize raw -)"
+  storage="$((storage / 1000 / 1000 / 1000))"
+  if [ "$storage" -ge 1000 ]; then storage="$((storage / 1000))tb"; else storage="$((storage / 10 * 10))gb"; fi
+  # 250GB や 500GB と測れるものは、製品の表記に合わせる
+  case "$storage" in 250gb) storage=256gb ;; 500gb) storage=512gb ;; esac
+  echo "akidon-$model-${chip#Apple }-$memory-$storage" | tr '[:upper:]' '[:lower:]' | tr -d ' '
+}
+
+rename_account() {
+  # 初期化直後だけ行う。使用中の Mac では何もしない。
+  # ホームフォルダは変えない。変えるには「ターミナル」へのフルディスクアクセスの許可が要り、人の操作が増えるため
+  local hq="$1" old new
+  old="$(id -un)"
+  new="$(account_name)"
+  if [ "$old" = "$new" ] || [ -e /opt/homebrew/bin/brew ] || [ -d "$hq" ]; then
+    return
+  fi
+  echo "== アカウント名を $old から $new に変える"
+  sudo bash -s "$old" "$new" <<'ROOT' || echo "変えきれなかった。今の名前（$(id -un)）のまま進める" >&2
+set -euo pipefail
+old="$1" new="$2"
+[[ "$new" =~ ^[a-z][a-z0-9-]+$ ]] || { echo "使えない名前: $new" >&2; exit 1; }
+if dscl . -read "/Users/$new" >/dev/null 2>&1; then echo "$new は既にある" >&2; exit 1; fi
+dscl . -change "/Users/$old" RecordName "$old" "$new"
+dscl . -create "/Users/$new" RealName "$new"
+# 本人が書き換えてよい項目と、グループの所属も名前で持っている
+for key in $(dscl . -read "/Users/$new" | sed -n "s/^dsAttrTypeNative:\(_writers_[A-Za-z]*\): $old\$/\1/p"); do
+  dscl . -create "/Users/$new" "$key" "$new"
+done
+for group in $(dscl . -list /Groups GroupMembership | awk -v n="$old" '{for (i = 2; i <= NF; i++) if ($i == n) print $1}'); do
+  dscl . -change "/Groups/$group" GroupMembership "$old" "$new"
+done
+if [ "$(defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null)" = "$old" ]; then
+  defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser "$new"
+fi
+# FileVault の起動画面に出る名前を更新する
+diskutil quiet apfs updatePreboot /
+ROOT
+  # 今のログインの環境変数は古い名前のまま。Claude Code はこの名前で認証情報をキーチェーンに保存する
+  USER="$(id -un)"
+  export USER LOGNAME="$USER"
+}
 
 main() {
   local hq="$HOME/ghq/github.com/akidon0000/hq"
@@ -12,6 +61,8 @@ main() {
     echo "Apple シリコンの Mac で実行する" >&2
     exit 1
   fi
+
+  rename_account "$hq"
 
   echo "== Homebrew"
   if [ ! -x /opt/homebrew/bin/brew ]; then

@@ -4,7 +4,7 @@
 
 ## 手順
 
-1. **macOS の初期設定をする。** Apple Account にサインインし、アカウント名を `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` にする（例: `akidon-macmini-m4-32gb-1tb`）。
+1. **macOS の初期設定をする。** アカウント名は `akidon` にする。Apple Account は、飛ばして後でサインインしてもよい。
 
 2. **「ターミナル」で次の 1 行を実行する。**
 
@@ -12,9 +12,9 @@
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/akidon0000/hq-public/main/setup.sh)"
    ```
 
-3. **Mac のパスワードを入れる。**
+3. **Mac のパスワードを入れる。** アカウント名が `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に自動で変わる（例: `akidon-macmini-m4-32gb-1tb`）。パスワードはそのまま。
 
-4. **ブラウザで GitHub にログインする。** 表示されたコードを入れる。
+4. **ブラウザで GitHub にログインする。** 選択を聞かれたら、そのまま Enter を押す。表示されたコードをブラウザに入れる。
 
 5. **ブラウザで Claude にログインする。**
 
