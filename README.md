@@ -24,7 +24,7 @@
    | 4 | GitHub にログイン | 表示されたコードをブラウザに入力 |
    | 5 | Claude Code のインストールとログイン | ブラウザで承認 |
    | 6 | 非公開リポジトリ hq の clone | なし |
-   | 7 | Claude が起動し、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
+   | 7 | Claude が起動し（配色とフォルダの信頼の質問は、先に答えておくので出ない）、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
 
 止まったら、2 の 1 行をもう一度実行する。
 

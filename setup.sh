@@ -85,6 +85,21 @@ ROOT
   export USER LOGNAME="$USER"
 }
 
+skip_claude_first_questions() {
+  # Claude Code の初回の質問（配色の選択と、hq のフォルダを信頼するか）に、先に答えておく。
+  # 初期化した Mac にはこのファイルが無いので作る。auth login などが作っていたら、中身を残して足す
+  local hq="$1" config="$HOME/.claude.json" tmp
+  tmp="$(mktemp)"
+  if { if [ -s "$config" ]; then cat "$config"; else echo '{}'; fi; } |
+    jq --arg hq "$hq" '.hasCompletedOnboarding = true | .projects[$hq].hasTrustDialogAccepted = true' > "$tmp"; then
+    # mktemp が作るファイルは本人しか読めないので、権限はそのままでよい
+    mv "$tmp" "$config"
+  else
+    rm -f "$tmp"
+    echo "Claude の初回の質問を省けなかった。出てきたら答える" >&2
+  fi
+}
+
 main() {
   local hq="$HOME/ghq/github.com/akidon0000/hq"
   local claude="$HOME/.local/bin/claude"
@@ -121,6 +136,8 @@ main() {
   else
     gh repo clone akidon0000/hq "$hq"
   fi
+
+  skip_claude_first_questions "$hq"
 
   echo "== ここからは Claude が進める"
   cd "$hq"
