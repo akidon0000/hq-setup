@@ -36,6 +36,21 @@ ASKPASS
   chmod 700 "$SUDO_ASKPASS"
 }
 
+save_bitwarden_token() {
+  # hq の scripts/setup_secrets.sh と同じ項目に置く。正しく読めるかは、そちらが bws を入れてから確かめる
+  local item=(-a ai-reader -s bws-access-token) token=""
+  if security find-generic-password "${item[@]}" >/dev/null 2>&1; then return; fi
+  echo "Bitwarden の ai-reader の「アクセストークン」タブで、この Mac 用に発行する: https://vault.bitwarden.com/#/sm"
+  while :; do
+    IFS= read -rsp "アクセストークン（キーチェーンに保存し、次からは聞かない。使わないなら空のまま Enter）: " token
+    echo
+    if [ -z "$token" ]; then return; fi
+    if [[ "$token" =~ ^0\.[0-9a-f-]{36}\.[A-Za-z0-9]+:[A-Za-z0-9+/=]+$ ]]; then break; fi
+    echo "アクセストークンの形になっていないので、もう一度" >&2
+  done
+  printf 'add-generic-password -U %s -w %s\n' "${item[*]}" "$token" | security -i >/dev/null
+}
+
 account_name() {
   # akidon-<機種>-<チップ>-<メモリ>-<ストレージ>。例: akidon-macmini-m4-32gb-1tb
   local model chip memory storage
@@ -95,6 +110,7 @@ main() {
   fi
 
   save_sudo_password
+  save_bitwarden_token
   rename_account "$hq"
 
   echo "== Homebrew"

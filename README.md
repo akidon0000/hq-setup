@@ -19,12 +19,13 @@
    | 順 | 実施されること | 人の操作 |
    |---|---|---|
    | 1 | Mac のパスワードをキーチェーンに保存 | Mac のパスワード（最初の 1 回だけ） |
-   | 2 | アカウント名を `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に変更（ホームは `/Users/akidon` のまま） | なし |
-   | 3 | Homebrew と GitHub CLI のインストール | なし |
-   | 4 | GitHub にログイン | 表示されたコードをブラウザに入力 |
-   | 5 | Claude Code のインストールとログイン | ブラウザで承認 |
-   | 6 | 非公開リポジトリ hq の clone | なし |
-   | 7 | Claude が起動し、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
+   | 2 | Bitwarden の `ai-reader` のアクセストークンをキーチェーンに保存 | 発行して貼り付け（最初の 1 回だけ。使わないなら空のまま Enter） |
+   | 3 | アカウント名を `akidon-<機種>-<チップ>-<メモリ>-<ストレージ>` に変更（ホームは `/Users/akidon` のまま） | なし |
+   | 4 | Homebrew と GitHub CLI のインストール | なし |
+   | 5 | GitHub にログイン | 表示されたコードをブラウザに入力 |
+   | 6 | Claude Code のインストールとログイン | ブラウザで承認 |
+   | 7 | 非公開リポジトリ hq の clone | なし |
+   | 8 | Claude が起動し、[hq の手順](https://github.com/akidon0000/hq/blob/main/Docs/handbook/setup.md#claude-がやること)（非公開）を最後まで進める | 頼まれたときだけ |
 
 止まったら、2 の 1 行をもう一度実行する。
 
